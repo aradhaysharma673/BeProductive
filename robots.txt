@@ -1,0 +1,22 @@
+# robots.txt for https://beproductive.pages.dev/
+User-agent: *
+
+# Allow all crawlers to access the site
+Allow: /
+
+# Sitemap location
+Sitemap: https://beproductive.pages.dev/sitemap.xml
+
+# Block sensitive or duplicate paths (if any in future)
+# Disallow: /admin/
+# Disallow: /private/
+
+# Block common bots from heavy crawling (optional)
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /

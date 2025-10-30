@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BeProductive - Free Productivity Tools: To-Do, Pomodoro, Habits, Journal</title>
+    <meta name="description" content="BeProductive: Boost efficiency with free To-Do Lists, Pomodoro Timer, Habit Tracker, Notes, Quotes, Goals, and Daily Journal.">
+    <meta name="keywords" content="productivity tools, todo list, pomodoro timer, habit tracker, daily journal, free app">
+    <meta name="author" content="Krishna Sharma">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://beproductive.pages.dev/">
+
+    <!-- Open Graph / Social -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="BeProductive - Free Productivity Tools">
+    <meta property="og:description" content="Boost efficiency with free tools like To-Do List, Pomodoro Timer, and Habit Tracker.">
+    <meta property="og:url" content="https://beproductive.pages.dev/">
+    <meta property="og:image" content="https://beproductive.pages.dev/images/og-image.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="BeProductive - Free Productivity Tools">
+    <meta name="twitter:description" content="Boost efficiency with free tools like To-Do List, Pomodoro Timer, and Habit Tracker.">
+    <meta name="twitter:image" content="https://beproductive.pages.dev/images/twitter-image.jpg">
+
+    <!-- Favicon & PWA -->
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Google Ads & Analytics -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1300874558135182" crossorigin="anonymous"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-8SQRXZBH7G"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-8SQRXZBH7G');
+    </script>
+</head>
+<body>
+    <header>
+        <h1><i class="fas fa-rocket"></i> BeProductive</h1>
+        <p>Boost your efficiency with essential free online productivity tools</p>
+        <div id="authStatus">
+            <span id="userEmail"></span>
+            <button id="loginBtn" onclick="showLoginModal()">Sign In</button>
+            <button id="logoutBtn" onclick="logout()" style="display: none;">Logout</button>
+            <button id="upgradeBtn" onclick="togglePremium()" style="display: none;">Toggle Premium (Demo)</button>
+        </div>
+    </header>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal" role="dialog" aria-labelledby="loginTitle" style="display: none;">
+        <div class="modal-content">
+            <h3 id="loginTitle">Sign In to BeProductive</h3>
+            <input type="email" id="emailInput" placeholder="Email" aria-label="Email">
+            <input type="password" id="passwordInput" placeholder="Password" aria-label="Password">
+            <button onclick="signIn()">Sign In</button>
+            <button onclick="closeLoginModal()">Close</button>
+        </div>
+    </div>
+
+    <!-- Quick-Capture Button -->
+    <button id="quickCaptureBtn" class="fab" title="Quick Capture" aria-label="Open quick capture"><i class="fas fa-plus"></i></button>
+
+    <!-- Quick-Capture Modal -->
+    <div id="quickCaptureModal" class="modal" role="dialog" aria-labelledby="quickCaptureTitle" style="display: none;">
+        <div class="modal-content">
+            <h3 id="quickCaptureTitle">Quick Capture</h3>
+            <textarea id="quickCaptureInput" placeholder="Jot down an idea, task, or note..." aria-label="Quick capture input"></textarea>
+            <div class="modal-actions">
+                <button onclick="addToTasks()">Add to Tasks</button>
+                <button onclick="addToNotes()">Add to Notes</button>
+                <button onclick="closeQuickCapture()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal for Themes -->
+    <div id="settingsModal" class="modal" role="dialog" aria-labelledby="settingsTitle" style="display: none;">
+        <div class="modal-content">
+            <h3 id="settingsTitle">Customize BeProductive</h3>
+            <label for="themeSelect">Choose Theme:</label>
+            <select id="themeSelect" aria-label="Select theme">
+                <option value="light">Light (Default)</option>
+                <option value="dark">Dark Mode</option>
+                <option value="zen">Zen Green</option>
+            </select>
+            <button onclick="applyTheme()">Apply</button>
+            <button onclick="closeSettings()">Close</button>
+        </div>
+    </div>
+
+    <!-- Journal Search Modal -->
+    <div id="journalSearchModal" class="modal" role="dialog" aria-labelledby="searchTitle" style="display: none;">
+        <div class="modal-content">
+            <h3 id="searchTitle">Search Journal</h3>
+            <input type="text" id="journalSearchInput" placeholder="Search entries..." aria-label="Search journal">
+            <button onclick="searchJournal()">Search</button>
+            <button onclick="closeJournalSearch()">Close</button>
+            <div id="searchResults"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <section id="dashboard-section" class="card premium-gated">
+            <h2><i class="fas fa-chart-bar"></i> Weekly Productivity Dashboard <i class="fas fa-lock" title="Premium Feature"></i></h2>
+            <p class="section-desc">Track your task and habit progress over the week (Premium).</p>
+            <div id="premiumLock">Upgrade to Premium to access</div>
+            <canvas id="productivityChart" style="display: none; max-height: 200px;"></canvas>
+            <button onclick="updateDashboard()" style="display: none;">Refresh Dashboard</button>
+        </section>
+
+        <section id="todo-section" class="card premium-gated">
+            <h2><i class="fas fa-list"></i> To-Do List <i class="fas fa-lock" title="Premium for Unlimited Tasks"></i></h2>
+            <p class="section-desc">Manage your tasks effortlessly. Premium unlocks unlimited tasks.</p>
+            <div id="todoPremiumLock" style="display: none;">Upgrade for unlimited tasks</div>
+            <div id="myDIV" class="header">
+                <input type="text" id="myInput" placeholder="Add a task..." aria-label="Add a new task">
+                <button onclick="newElement()" class="addBtn" aria-label="Add task">Add</button>
+            </div>
+            <ul id="myUL" role="list"></ul>
+        </section>
+
+        <section id="pomodoro-section" class="card">
+            <h2><i class="fas fa-clock"></i> Pomodoro Timer</h2>
+            <p class="section-desc">Stay focused with our free Pomodoro Timer.</p>
+            <div class="main">
+                <div class="timer-circle" id="timer" aria-live="polite">25:00</div>
+                <div class="control-buttons">
+                    <button id="pauseResumeBtn" onclick="togglePauseResume()" aria-label="Start or pause timer">Start</button>
+                    <button onclick="restartTimer()" aria-label="Restart timer">Restart</button>
+                    <button onclick="chooseTime()" aria-label="Set custom timer">Set Time</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="notes-section" class="card">
+            <h2><i class="fas fa-sticky-note"></i> Quick Notes</h2>
+            <p class="section-desc">Jot down ideas quickly for better organization.</p>
+            <textarea id="notes" placeholder="Jot down your ideas..." aria-label="Enter notes"></textarea>
+            <button onclick="saveNotes()" aria-label="Save notes">Save Notes</button>
+            <button onclick="clearNotes()" aria-label="Clear notes">Clear</button>
+        </section>
+
+        <section id="habits-section" class="card premium-gated">
+            <h2><i class="fas fa-check-circle"></i> Habit Tracker <i class="fas fa-lock" title="Premium for Unlimited Habits"></i></h2>
+            <p class="section-desc">Track daily habits. Premium unlocks unlimited habits.</p>
+            <div id="habitPremiumLock" style="display: none;">Upgrade for unlimited habits</div>
+            <div class="header">
+                <input type="text" id="habitInput" placeholder="Add a habit..." aria-label="Add new habit">
+                <button onclick="addHabit()" aria-label="Add habit">Add</button>
+            </div>
+            <ul id="habitList" role="list"></ul>
+            <div class="progress-bar">
+                <div id="progress" style="width: 0%;"></div>
+            </div>
+            <p id="progressText" aria-live="polite">Progress: 0%</p>
+            <button onclick="resetHabits()" aria-label="Reset habits">Reset for Today</button>
+        </section>
+
+        <section id="quotes-section" class="card">
+            <h2><i class="fas fa-quote-left"></i> Motivational Quote</h2>
+            <p class="section-desc">Get inspired with daily motivational quotes.</p>
+            <p id="quote">Click refresh for inspiration!</p>
+            <button onclick="getRandomQuote()" aria-label="Get new quote">Refresh Quote</button>
+        </section>
+
+        <section id="goals-section" class="card">
+            <h2><i class="fas fa-bullseye"></i> Daily Goals</h2>
+            <p class="section-desc">Set and achieve your daily goals.</p>
+            <input type="text" id="goalInput" placeholder="Add a goal..." aria-label="Add daily goal">
+            <button onclick="addGoal()" aria-label="Add goal">Add Goal</button>
+            <ul id="goalList" role="list"></ul>
+        </section>
+
+        <section id="journal-section" class="card premium-gated">
+            <h2><i class="fas fa-book"></i> Daily Journal <i class="fas fa-lock" title="Premium for Unlimited Entries"></i></h2>
+            <p class="section-desc">Reflect on your day for better productivity and growth. Premium unlocks unlimited past entries and search.</p>
+            <div id="journalPremiumLock" style="display: none;">Upgrade for unlimited journal entries</div>
+            <div id="journalEntries" class="journal-timeline"></div>
+            <textarea id="journalInput" placeholder="Today's reflection: What went well? What to improve?..." aria-label="Daily journal entry"></textarea>
+            <button onclick="saveJournal()" aria-label="Save journal entry">Save Entry</button>
+            <button onclick="showJournalSearch()" style="display: none;" aria-label="Search journal">Search Entries</button>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
